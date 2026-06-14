@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NVLD Studio — Creative Development</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #0A0E1A;
+    --navy2:   #111827;
+    --card:    #141928;
+    --cyan:    #00E5FF;
+    --cyan2:   #00b8cc;
+    --warm:    #F7F4EE;
+    --muted:   #8892A4;
+    --red:     #FF4D6D;
+    --border:  rgba(255,255,255,0.07);
+    --glow:    0 0 40px rgba(0,229,255,0.15);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--warm);
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  #cursor-dot, #cursor-ring {
+    position: fixed; border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform .1s;
+  }
+  #cursor-dot  { width: 6px;  height: 6px;  background: var(--cyan); }
+  #cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid rgba(0,229,255,0.5);
+    transition: width .2s, height .2s, border-color .2s, left .08s, top .08s;
+  }
+  #cursor-ring.hovered {
+    width: 56px; height: 56px;
+    border-color: var(--cyan);
+    background: rgba(0,229,255,0.06);
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.4rem 4rem;
+    background: linear-gradient(to bottom, rgba(10,14,26,0.95), transparent);
+    backdrop-filter: blur(4px);
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.25rem;
+    letter-spacing: -.02em; color: var(--warm);
+    text-decoration: none;
+  }
+  .logo span { color: var(--cyan); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted); font-size: .875rem; letter-spacing: .04em;
+    text-decoration: none; text-transform: uppercase;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--warm); }
+  .nav-cta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .8rem; color: var(--cyan);
+    border: 1px solid rgba(0,229,255,0.3); border-radius: 2px;
+    padding: .5rem 1.2rem; text-decoration: none;
+    transition: background .2s, border-color .2s;
+  }
+  .nav-cta:hover { background: rgba(0,229,255,0.08); border-color: var(--cyan); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 10rem 4rem 6rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .8rem; color: var(--cyan);
+    letter-spacing: .16em; text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: .75rem;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: inline-block;
+    width: 32px; height: 1px; background: var(--cyan);
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3.2rem, 8vw, 7.5rem);
+    font-weight: 800; line-height: .96;
+    letter-spacing: -.04em;
+    max-width: 14ch;
+    margin-bottom: 2rem;
+  }
+  h1 em { font-style: normal; color: var(--cyan); }
+  .hero-sub {
+    font-size: 1.05rem; color: var(--muted);
+    max-width: 44ch; line-height: 1.7;
+    margin-bottom: 3rem;
+  }
+  .hero-actions { display: flex; gap: 1rem; align-items: center; }
+  .btn-primary {
+    background: var(--cyan); color: var(--navy);
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: .9rem; letter-spacing: .02em;
+    padding: .9rem 2.2rem; border-radius: 2px;
+    text-decoration: none; border: none;
+    transition: background .2s, transform .15s, box-shadow .2s;
+    display: inline-block;
+  }
+  .btn-primary:hover {
+    background: #fff; transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(0,229,255,0.25);
+  }
+  .btn-ghost {
+    color: var(--warm); font-size: .9rem;
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: .5rem;
+    transition: color .2s, gap .2s;
+  }
+  .btn-ghost:hover { color: var(--cyan); gap: .85rem; }
+  .btn-ghost svg { width: 16px; height: 16px; }
+
+  /* Grid background */
+  #hero::before {
+    content: '';
+    position: absolute; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+    background-size: 72px 72px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 100%);
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 100%);
+  }
+  #hero > * { position: relative; z-index: 1; }
+
+  /* Floating glow orb */
+  .glow-orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(80px); opacity: .18; pointer-events: none; z-index: 0;
+  }
+  .orb-1 { width: 600px; height: 600px; background: var(--cyan); top: -10%; right: -10%; }
+  .orb-2 { width: 350px; height: 350px; background: var(--red);  bottom: 0;  left: 20%; }
+
+  /* Scroll indicator */
+  .scroll-hint {
+    position: absolute; bottom: 2.5rem; left: 4rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .72rem; color: var(--muted);
+    letter-spacing: .1em; text-transform: uppercase;
+    display: flex; align-items: center; gap: .75rem;
+  }
+  .scroll-line {
+    width: 48px; height: 1px; background: var(--muted);
+    position: relative; overflow: hidden;
+  }
+  .scroll-line::after {
+    content: ''; position: absolute; top: 0; left: -100%;
+    width: 100%; height: 100%; background: var(--cyan);
+    animation: slide 2s ease-in-out infinite;
+  }
+  @keyframes slide { 0%{left:-100%} 100%{left:100%} }
+
+  /* ── MARQUEE ── */
+  .marquee-wrap {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 1.1rem 0; overflow: hidden;
+    background: var(--navy2);
+  }
+  .marquee-track {
+    display: flex; gap: 0;
+    animation: marquee 28s linear infinite;
+    width: max-content;
+  }
+  .marquee-item {
+    display: inline-flex; align-items: center; gap: 1.2rem;
+    padding: 0 2.5rem;
+    font-family: 'Syne', sans-serif;
+    font-size: .82rem; font-weight: 600;
+    color: var(--muted); letter-spacing: .08em;
+    text-transform: uppercase; white-space: nowrap;
+  }
+  .marquee-item .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); flex-shrink: 0; }
+  @keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  /* ── SECTION BASE ── */
+  section { padding: 7rem 4rem; }
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .75rem; color: var(--cyan);
+    letter-spacing: .18em; text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800; line-height: 1.08;
+    letter-spacing: -.03em;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ── ABOUT ── */
+  #about { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+  .about-text p { color: var(--muted); line-height: 1.8; margin-bottom: 1rem; }
+  .about-text p strong { color: var(--warm); font-weight: 500; }
+  .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 4px; padding: 1.75rem;
+    transition: border-color .2s, transform .2s;
+  }
+  .stat-card:hover { border-color: rgba(0,229,255,0.3); transform: translateY(-3px); }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.8rem; font-weight: 800;
+    color: var(--cyan); line-height: 1;
+    margin-bottom: .25rem;
+  }
+  .stat-desc { font-size: .82rem; color: var(--muted); }
+
+  /* ── WORK ── */
+  #work { background: var(--navy2); }
+  .work-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3.5rem; }
+  .work-header a { font-size: .85rem; color: var(--muted); text-decoration: none; transition: color .2s; }
+  .work-header a:hover { color: var(--cyan); }
+  .projects-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5rem; }
+
+  .proj {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 4px; overflow: hidden;
+    transition: border-color .25s, transform .25s, box-shadow .25s;
+    cursor: none;
+  }
+  .proj:hover { border-color: rgba(0,229,255,0.25); transform: translateY(-4px); box-shadow: var(--glow); }
+  .proj-large { grid-column: span 7; }
+  .proj-small { grid-column: span 5; }
+  .proj-wide  { grid-column: span 5; }
+  .proj-wider { grid-column: span 7; }
+
+  .proj-thumb {
+    width: 100%; aspect-ratio: 16/9;
+    position: relative; overflow: hidden;
+  }
+  .proj-thumb-inner {
+    width: 100%; height: 100%;
+    transition: transform .5s cubic-bezier(.25,.46,.45,.94);
+  }
+  .proj:hover .proj-thumb-inner { transform: scale(1.04); }
+
+  /* Placeholder project art */
+  .art-1 { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 40%, #00E5FF22 100%); }
+  .art-2 { background: linear-gradient(135deg, #1a0f2e 0%, #4a1942 60%, #FF4D6D22 100%); }
+  .art-3 { background: linear-gradient(135deg, #0f2a1a 0%, #1a5f3a 60%, #00ff8822 100%); }
+  .art-4 { background: linear-gradient(135deg, #2a1a0f 0%, #5f3a1a 60%, #ff880022 100%); }
+
+  .art-overlay {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .art-shape {
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50%;
+    animation: spin 20s linear infinite;
+  }
+  .art-shape-2 {
+    position: absolute;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 50%;
+    animation: spin 30s linear infinite reverse;
+  }
+  @keyframes spin { 0%{transform:rotate(0)} 100%{transform:rotate(360deg)} }
+
+  .proj-info { padding: 1.5rem; }
+  .proj-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .7rem; color: var(--cyan);
+    letter-spacing: .12em; text-transform: uppercase;
+    margin-bottom: .5rem;
+  }
+  .proj-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem; font-weight: 700;
+    margin-bottom: .4rem;
+  }
+  .proj-desc { font-size: .82rem; color: var(--muted); line-height: 1.6; }
+
+  /* ── SERVICES ── */
+  .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .service {
+    background: var(--navy); padding: 2.5rem 2rem;
+    transition: background .2s;
+    position: relative; overflow: hidden;
+  }
+  .service::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: var(--cyan); transform: scaleX(0);
+    transform-origin: left; transition: transform .3s;
+  }
+  .service:hover { background: var(--card); }
+  .service:hover::before { transform: scaleX(1); }
+  .service-icon {
+    width: 40px; height: 40px;
+    border: 1px solid var(--border); border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.5rem; color: var(--cyan);
+  }
+  .service-icon svg { width: 20px; height: 20px; }
+  .service h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem; font-weight: 700;
+    margin-bottom: .75rem;
+  }
+  .service p { font-size: .85rem; color: var(--muted); line-height: 1.7; }
+
+  /* ── STACK ── */
+  #stack { background: var(--navy2); }
+  .stack-grid { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.5rem; }
+  .stack-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .78rem; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 2px;
+    padding: .45rem 1rem;
+    transition: color .2s, border-color .2s;
+  }
+  .stack-pill:hover { color: var(--cyan); border-color: rgba(0,229,255,0.4); }
+  .stack-pill.featured { color: var(--cyan); border-color: rgba(0,229,255,0.35); }
+
+  /* ── CTA ── */
+  #cta {
+    text-align: center; padding: 9rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  #cta::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 50% 0%, rgba(0,229,255,0.08), transparent 70%);
+    pointer-events: none;
+  }
+  #cta h2 { font-size: clamp(2.5rem, 5vw, 4.5rem); max-width: 18ch; margin: 0 auto 1.5rem; }
+  #cta p { color: var(--muted); max-width: 44ch; margin: 0 auto 2.5rem; }
+  .cta-email {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem; color: var(--cyan);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(0,229,255,0.3);
+    padding-bottom: 2px;
+    transition: border-color .2s;
+  }
+  .cta-email:hover { border-color: var(--cyan); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 4rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  footer p { font-size: .8rem; color: var(--muted); }
+  .footer-links { display: flex; gap: 2rem; }
+  .footer-links a {
+    font-size: .8rem; color: var(--muted);
+    text-decoration: none; transition: color .2s;
+  }
+  .footer-links a:hover { color: var(--warm); }
+
+  /* ── FADE IN ── */
+  .fade-up { opacity: 0; transform: translateY(24px); transition: opacity .6s, transform .6s; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 2rem; }
+    .nav-links { display: none; }
+    #hero, section { padding-left: 2rem; padding-right: 2rem; }
+    #about { grid-template-columns: 1fr; gap: 3rem; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .proj-large, .proj-small, .proj-wide, .proj-wider { grid-column: span 1; }
+    .services-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+    .scroll-hint { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track { animation: none; }
+    .art-shape, .art-shape-2 { animation: none; }
+    .scroll-line::after { animation: none; }
+    .fade-up { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">NV<span>L</span>D</a>
+  <ul class="nav-links">
+    <li><a href="#work">Work</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#stack">Stack</a></li>
+    <li><a href="#about">Studio</a></li>
+  </ul>
+  <a class="nav-cta" href="#cta">Start a project</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+  <div class="hero-eyebrow">Available for work · 2026</div>
+  <h1>We build <em>digital</em> things that last.</h1>
+  <p class="hero-sub">NVLD is a boutique studio crafting high-performance web experiences, design systems, and digital products for companies that care about craft.</p>
+  <div class="hero-actions">
+    <a class="btn-primary" href="#work">See our work</a>
+    <a class="btn-ghost" href="#cta">
+      Let's talk
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 8h10M9 4l4 4-4 4"/>
+      </svg>
+    </a>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    Scroll to explore
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap" aria-hidden="true">
+  <div class="marquee-track" id="marquee">
+    <!-- duplicated for seamless loop -->
+  </div>
+</div>
+
+<!-- WORK -->
+<section id="work">
+  <div class="work-header fade-up">
+    <div>
+      <div class="section-label">Selected work</div>
+      <h2>Recent projects</h2>
+    </div>
+    <a href="#">View all →</a>
+  </div>
+  <div class="projects-grid">
+    <div class="proj proj-large fade-up">
+      <div class="proj-thumb">
+        <div class="proj-thumb-inner art-1">
+          <div class="art-overlay">
+            <div class="art-shape" style="width:180px;height:180px"></div>
+            <div class="art-shape-2" style="width:120px;height:120px"></div>
+          </div>
+        </div>
+      </div>
+      <div class="proj-info">
+        <div class="proj-tag">SaaS · Design System</div>
+        <div class="proj-title">Arcwave Dashboard</div>
+        <div class="proj-desc">End-to-end product design and engineering for a B2B analytics platform. 40% faster user flows.</div>
+      </div>
+    </div>
+    <div class="proj proj-small fade-up">
+      <div class="proj-thumb">
+        <div class="proj-thumb-inner art-2">
+          <div class="art-overlay">
+            <div class="art-shape" style="width:140px;height:140px;border-color:rgba(255,77,109,0.3)"></div>
+          </div>
+        </div>
+      </div>
+      <div class="proj-info">
+        <div class="proj-tag">E-commerce · Shopify</div>
+        <div class="proj-title">Velour Studio</div>
+        <div class="proj-desc">Custom Shopify storefront with 3D product viewer. 2.3× conversion lift.</div>
+      </div>
+    </div>
+    <div class="proj proj-wider fade-up">
+      <div class="proj-thumb">
+        <div class="proj-thumb-inner art-3">
+          <div class="art-overlay">
+            <div class="art-shape" style="width:160px;height:160px;border-radius:0;transform:rotate(45deg);border-color:rgba(0,255,136,0.2)"></div>
+          </div>
+        </div>
+      </div>
+      <div class="proj-info">
+        <div class="proj-tag">Web App · React</div>
+        <div class="proj-title">Leafmap Explorer</div>
+        <div class="proj-desc">Real-time geospatial data visualisation tool for environmental researchers.</div>
+      </div>
+    </div>
+    <div class="proj proj-wide fade-up">
+      <div class="proj-thumb">
+        <div class="proj-thumb-inner art-4">
+          <div class="art-overlay">
+            <div class="art-shape" style="width:130px;height:130px;border-radius:8px;border-color:rgba(255,136,0,0.25)"></div>
+          </div>
+        </div>
+      </div>
+      <div class="proj-info">
+        <div class="proj-tag">Branding · Web</div>
+        <div class="proj-title">Dusk Collective</div>
+        <div class="proj-desc">Brand identity + marketing site for a Berlin creative agency.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-label fade-up">What we do</div>
+  <h2 class="fade-up">Built for the full spectrum</h2>
+  <div class="services-grid" style="margin-top:2.5rem">
+    <div class="service fade-up">
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+        </svg>
+      </div>
+      <h3>Web Engineering</h3>
+      <p>Performant, accessible, production-grade applications. We obsess over Core Web Vitals and ship clean, documented code.</p>
+    </div>
+    <div class="service fade-up">
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <h3>Design Systems</h3>
+      <p>Component libraries in Figma and code that scale with your product. Token-driven, documented, and team-ready.</p>
+    </div>
+    <div class="service fade-up">
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+        </svg>
+      </div>
+      <h3>Creative Direction</h3>
+      <p>Visual identity, motion design, and brand strategy for digital-native companies that want to stand apart.</p>
+    </div>
+    <div class="service fade-up">
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+      </div>
+      <h3>Performance Audits</h3>
+      <p>In-depth analysis of your existing frontend. We find the bottlenecks, fix them, and hand over a benchmark report.</p>
+    </div>
+    <div class="service fade-up">
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+        </svg>
+      </div>
+      <h3>API & Integrations</h3>
+      <p>Third-party integrations, REST and GraphQL APIs, and data pipelines that power modern product experiences.</p>
+    </div>
+    <div class="service fade-up">
+      <div class="service-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+        </svg>
+      </div>
+      <h3>Team Augmentation</h3>
+      <p>Embed senior engineers directly into your team. We work with your tools, your process, your pace.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-text">
+    <div class="section-label fade-up">The studio</div>
+    <h2 class="fade-up">Small team.<br/>Serious craft.</h2>
+    <div class="fade-up">
+      <p>NVLD is a two-person studio founded in 2019. We work with <strong>startups, scale-ups, and the occasional enterprise</strong> that needs a focused team rather than a sprawling agency.</p>
+      <p>Every project gets our full attention — we cap our client list at four active engagements at a time. That's not a constraint, it's the product.</p>
+      <p>We're based in <strong>Lisbon and Berlin</strong>, and work with teams everywhere.</p>
+    </div>
+  </div>
+  <div class="about-stats fade-up">
+    <div class="stat-card"><div class="stat-num">47</div><div class="stat-desc">projects shipped</div></div>
+    <div class="stat-card"><div class="stat-num">6yr</div><div class="stat-desc">in the industry</div></div>
+    <div class="stat-card"><div class="stat-num">99</div><div class="stat-desc">avg. Lighthouse score</div></div>
+    <div class="stat-card"><div class="stat-num">4</div><div class="stat-desc">active clients max</div></div>
+  </div>
+</section>
+
+<!-- STACK -->
+<section id="stack">
+  <div class="section-label fade-up">Our toolkit</div>
+  <h2 class="fade-up">Tech we trust</h2>
+  <div class="stack-grid fade-up">
+    <span class="stack-pill featured">React</span>
+    <span class="stack-pill featured">Next.js</span>
+    <span class="stack-pill featured">TypeScript</span>
+    <span class="stack-pill featured">Node.js</span>
+    <span class="stack-pill featured">Figma</span>
+    <span class="stack-pill">Tailwind CSS</span>
+    <span class="stack-pill">Framer Motion</span>
+    <span class="stack-pill">Three.js</span>
+    <span class="stack-pill">PostgreSQL</span>
+    <span class="stack-pill">Supabase</span>
+    <span class="stack-pill">Vercel</span>
+    <span class="stack-pill">Cloudflare</span>
+    <span class="stack-pill">GraphQL</span>
+    <span class="stack-pill">Prisma</span>
+    <span class="stack-pill">Storybook</span>
+    <span class="stack-pill">Playwright</span>
+    <span class="stack-pill">Shopify</span>
+    <span class="stack-pill">Webflow</span>
+    <span class="stack-pill">GSAP</span>
+    <span class="stack-pill">Docker</span>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="section-label fade-up">Let's work together</div>
+  <h2 class="fade-up">Have a project in mind?</h2>
+  <p class="fade-up">We're selective about who we work with — and that means we're genuinely invested when we say yes. Tell us about what you're building.</p>
+  <div class="fade-up" style="margin-top:2rem">
+    <a class="cta-email" href="mailto:r83282827@gmail.com">r83282827@gmail.com</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 NVLD Studio. All rights reserved.</p>
+  <div class="footer-links">
+    <a href="#">Twitter</a>
+    <a href="#">GitHub</a>
+    <a href="#">Dribbble</a>
+    <a href="#">LinkedIn</a>
+  </div>
+</footer>
+
+<script>
+// ── Custom cursor
+const dot  = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+(function loop() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  dot.style.left  = mx + 'px'; dot.style.top  = my + 'px';
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(loop);
+})();
+
+document.querySelectorAll('a, button, .proj, .service, .stat-card, .stack-pill').forEach(el => {
+  el.addEventListener('mouseenter', () => ring.classList.add('hovered'));
+  el.addEventListener('mouseleave', () => ring.classList.remove('hovered'));
+});
+
+// ── Marquee build
+const skills = [
+  'React', 'Next.js', 'TypeScript', 'Node.js', 'GraphQL',
+  'Three.js', 'Figma', 'Performance', 'Accessibility', 'Craft',
+  'Systems Thinking', 'Clean Code', 'UX/UI', 'Motion Design', 'APIs'
+];
+const track = document.getElementById('marquee');
+const set = [...skills, ...skills]; // duplicate for seamless loop
+set.forEach(s => {
+  const el = document.createElement('span');
+  el.className = 'marquee-item';
+  el.innerHTML = `<span class="dot"></span>${s}`;
+  track.appendChild(el);
+});
+
+// ── Intersection observer for fade-ups
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      // Stagger siblings
+      const siblings = [...e.target.parentElement.querySelectorAll('.fade-up')];
+      const idx = siblings.indexOf(e.target);
+      setTimeout(() => e.target.classList.add('visible'), idx * 80);
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+// ── Typewriter effect on h1 em
+const em = document.querySelector('h1 em');
+const words = ['digital', 'lasting', 'precise', 'bold'];
+let wi = 0, ci = 0, deleting = false;
+function type() {
+  const word = words[wi];
+  if (!deleting) {
+    em.textContent = word.slice(0, ++ci);
+    if (ci === word.length) { deleting = true; setTimeout(type, 1800); return; }
+    setTimeout(type, 80);
+  } else {
+    em.textContent = word.slice(0, --ci);
+    if (ci === 0) { deleting = false; wi = (wi + 1) % words.length; setTimeout(type, 300); return; }
+    setTimeout(type, 45);
+  }
+}
+setTimeout(type, 1200);
+</script>
+</body>
+</html>
